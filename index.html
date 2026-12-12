@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Teacher Worksheet & Exam Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 850px; margin: 30px auto; padding: 0 20px; background: #f7f9fc; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 25px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 8px 0 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #1a73e8; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1557b0; }
+        .badge { background: #e8f0fe; color: #1967d2; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: 8px; }
+        .paper-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+        .meta-row { display: flex; justify-content: space-between; font-weight: bold; margin-top: 10px; }
+        .answer-section { margin-top: 40px; border-top: 2px dashed #666; padding-top: 20px; }
+
+        /* Hide the input form when printing or saving as PDF */
+        @media print {
+            body { background: white; margin: 0; }
+            .no-print { display: none !important; }
+            .card { box-shadow: none; padding: 0; }
+            .badge { display: none; }
+            .answer-section { page-break-before: always; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card no-print">
+        <h2>Teacher Question Paper Generator</h2>
+        {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+        <form method="POST" enctype="multipart/form-data">
+            <label>School / Institute Name</label>
+            <input type="text" name="school_name" value="Delhi Public School, Bhopal" required>
+
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label>Subject</label>
+                    <input type="text" name="subject" placeholder="e.g., Physics" required>
+                </div>
+                <div style="flex: 1;">
+                    <label>Class / Grade</label>
+                    <input type="text" name="grade" placeholder="e.g., Class 10" required>
+                </div>
+                <div style="flex: 1;">
+                    <label>Difficulty</label>
+                    <select name="difficulty">
+                        <option>Easy</option>
+                        <option selected>Medium</option>
+                        <option>Hard</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Paste Chapter Notes / Syllabus Topics</label>
+            <textarea name="topic_text" rows="4" placeholder="Paste text from a chapter here..."></textarea>
+
+            <label>OR Upload Chapter PDF</label>
+            <input type="file" name="pdf_file" accept=".pdf">
+
+            <button type="submit">Generate Question Paper</button>
+        </form>
+    </div>
+
+    {% if exam %}
+    <div class="card">
+        <div class="no-print" style="text-align: right; margin-bottom: 15px;">
+            <button onclick="window.print()" style="background: #188038;">Print / Save as PDF</button>
+        </div>
+
+        <div class="paper-header">
+            <h2 style="margin: 0;">{{ exam.meta.school }}</h2>
+            <p style="margin: 5px 0;">Practice Worksheet / Assessment</p>
+            <div class="meta-row">
+                <span>Class: {{ exam.meta.grade }}</span>
+                <span>Subject: {{ exam.meta.subject }}</span>
+                <span>Max Marks: {{ exam.meta.total_marks }}</span>
+            </div>
+        </div>
+
+        <h3>Section A: Multiple Choice Questions (1 × 5 = 5 Marks)</h3>
+        <ol>
+            {% for q in exam.mcqs %}
+            <li style="margin-bottom: 14px;">
+                {{ q.question }} <span class="badge">{{ q.bloom_level }}</span>
+                <div style="margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    {% for opt in q.options %}
+                    <span>• {{ opt }}</span>
+                    {% endfor %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+
+        <h3>Section B: Short Answer Questions (3 × 3 = 9 Marks)</h3>
+        <ol start="6">
+            {% for q in exam.short_questions %}
+            <li style="margin-bottom: 18px;">
+                {{ q.question }} <span class="badge">{{ q.bloom_level }}</span>
+            </li>
+            {% endfor %}
+        </ol>
+
+        <div class="answer-section">
+            <h3>Teacher's Answer Key & Marking Scheme (Prints on Separate Page)</h3>
+            <p><strong>Section A (MCQs):</strong></p>
+            <ol>
+                {% for q in exam.mcqs %}
+                <li>{{ q.answer }}</li>
+                {% endfor %}
+            </ol>
+            <p><strong>Section B (Key Points):</strong></p>
+            <ol start="6">
+                {% for q in exam.short_questions %}
+                <li>{{ q.answer_key }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+    {% endif %}
+
+</body>
+</html>
