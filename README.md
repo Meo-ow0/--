@@ -33,24 +33,4 @@ exam-generator/
 │   └── index.html       # UI, live inline editor, and print-ready stylesheet
 ├── .env                 # Local API key (not committed to Git)
 └── README.md
-Quick Start
-1. Clone & enter the folder
-git clone <your-repo-url>
-cd exam-generator
-2. Install dependencies
-pip install flask google-genai pypdf python-dotenv
-3. Add your Gemini API key
-Create a .env file in the project root (or set it in your terminal environment):
-GEMINI_API_KEY=your_api_key_here
-(Note: If using .env, make sure from dotenv import load_dotenv; load_dotenv() is at the top of app.py.)
-4. Run the server
-python app.py
-Open http://127.0.0.1:5000 in your browser.
-Tips for Best Results
-Use selectable PDFs: Scanned image-only PDFs won't extract text via pypdf—paste the chapter summary into the text box instead.
-Check your browser print settings: When clicking Print / Save PDF, uncheck Headers and footers in your browser's print dialog so the local URL doesn't appear at the top/bottom of the exam sheet.
-Tech Stack
-Backend: Python, Flask
-AI & Schema Enforcement: Google GenAI SDK (google-genai) with structured JSON output
-PDF Parsing: pypdf
-Frontend: Vanilla HTML/CSS/JS (contentEditable + @media print styling)
+media print styling)
